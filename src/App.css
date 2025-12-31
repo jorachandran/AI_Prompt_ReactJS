@@ -1,38 +1,668 @@
-.App {
-  text-align: center;
-}
+/* --- CHAT SECTION ONLY --- */
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* ---------------- profile popup ------------------- */
+.chat-header {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  position: relative; /* Essential for popup positioning */
+  padding: 10px 20px;
+}
+
+.header-avatar {
+  width: 35px;
+  height: 35px;
+  background-color: #5227ff;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.profile-popup {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  width: 250px;
+  /* White glass tint */
+  background: rgba(255, 255, 255, 0.1) !important; 
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 15px;
+  padding-top: 25px;
+  z-index: 1000;
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.2) !important;
+}
+
+.close-popup-btn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.close-popup-btn:hover {
+  color: #ffffff; /* Turns white when hovered */
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.popup-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.popup-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* Subtle hover for glass buttons */
+}
+
+.popup-btn.logout {
+  color: #ff4d4d;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #444;
+  margin: 10px 0;
+}
+
+
+/* This wrapper ensures these styles don't leak to Login/Register */
+.chat-theme-wrapper {
+  background-color: #060010; /* Updated wrapper background */
+  color: #e3e3e3;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.chat-theme-wrapper .main-layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar */
+.chat-theme-wrapper .sidebar {
+  width: 260px;
+  /* Slightly more opaque to separate from the main chat */
+  background: rgba(255, 255, 255, 0.05); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset -5px 0 15px rgba(255, 255, 255, 0.02);
+}
+
+.chat-theme-wrapper .new-chat {
+  background: #5227ff;
+  border: 1px solid #444;
+  color: white;
+  padding: 12px;
+  border-radius: 25px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.chat-theme-wrapper .history-item {
+  padding: 10px;
+  border-radius: 8px;
+  color: #c4c7c5;
+  cursor: pointer;
+  font-size: 13px;
+  /* Ensure long titles stay on one line with dots */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px; 
+}
+
+.chat-theme-wrapper .history-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+/* Main Chat UI */
+.chat-theme-wrapper .chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #060010; /* Updated main chat area */
+}
+
+.chat-theme-wrapper .chat-header h2 {
+  color: #e3e3e3 !important; /* Forces white text for header */
+  font-size: 20px;
+  padding: 15px 30px;
+}
+
+.chat-theme-wrapper .message-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 15%;
+}
+
+.chat-theme-wrapper .welcome {
+  text-align: center;
+  margin-top: 100px;
+  font-size: 24px;
+  color: #888;
+}
+
+/* Text Colors inside Messages */
+.chat-theme-wrapper .message-content {
+  color: #e3e3e3 !important; /* FIX: Prevents black text */
+  line-height: 1.6;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-theme-wrapper .message-content p, 
+.chat-theme-wrapper .message-content li {
+  color: #e3e3e3 !important;
+}
+
+.chat-theme-wrapper .message-row.user .message-content {
+  color: #e3e3e3;
+}
+
+/* Input Box */
+.chat-theme-wrapper .input-wrapper {
+  padding: 20px 15%;
+  background: #060010;
+}
+
+.chat-theme-wrapper .input-container {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 28px;
+  display: flex;
+  padding: 5px 15px;
+  align-items: center;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.chat-theme-wrapper .input-container input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: white !important; /* FIX: White text while typing */
+  padding: 12px;
+  outline: none;
+}
+
+.chat-theme-wrapper .send-btn {
+  background: #5227ff;
+  color: #e3e3e3;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.chat-theme-wrapper .stop-btn {
+  background: #ea4335;
+  color: white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Profile Section */
+.chat-theme-wrapper .profile-section {
+  border-top: 1px solid #333;
+  padding-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat-theme-wrapper .username { color: white; font-weight: 500; margin: 0; }
+.chat-theme-wrapper .status { color: #888; font-size: 12px; margin: 0; }
+
+/* ---------- code section ------------------- */
+
+/* Styling for the Code Section Box */
+.code-section {
+  margin: 18px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #333;
+  background: #1e1e1e;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: #2d2d2d;
+  font-family: monospace;
+  font-size: 12px;
+  color: #aaa;
+  text-transform: uppercase;
+}
+
+.code-header button {
+  background: #444;
+  color: #fff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.code-header button:hover {
+  background: #555;
+}
+
+.message-content pre {
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+/* Update or add these to your existing CSS */
+
+.chat-theme-wrapper .code-section {
+  margin: 18px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #444;
+  background: #000000; /* Darker background for code */
+  text-align: left; /* Ensure code isn't centered */
+}
+
+.chat-theme-wrapper .code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: #2d2f31;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11px;
+  color: #c4c7c5;
+  text-transform: uppercase;
+  border-bottom: 1px solid #444;
+}
+
+.chat-theme-wrapper .code-header button {
+  background: transparent;
+  color: #e3e3e3;
+  border: 1px solid #5f6368;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 0.2s;
+}
+
+.chat-theme-wrapper .code-header button:hover {
+  background: #3c4043;
+}
+
+.chat-theme-wrapper .message-content pre {
+  padding: 16px;
+  margin: 0;
+  overflow-x: auto;
+}
+
+.chat-theme-wrapper .message-content code {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+  color: #f8f8f2; /* Light color for code text */
+}
+
+
+/* Styling for the Copy Button and Success State */
+.chat-theme-wrapper .copy-btn {
+  background: transparent;
+  color: #e3e3e3;
+  border: 1px solid #5f6368;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s ease-in-out; /* Smooth transition for text change */
+  min-width: 85px; /* Prevents the box from jumping when text changes */
+}
+
+.chat-theme-wrapper .copy-btn:hover {
+  background: #3c4043;
+}
+
+/* Success state when copied */
+.chat-theme-wrapper .copy-btn.success {
+  color: #4ade80; /* Nice green color */
+  border-color: #4ade80;
+}
+
+/* Align the icon and content in a row */
+.chat-theme-wrapper .message-row {
+  display: flex;
+  align-items: flex-start; /* Keeps icon at the top of the first line */
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+/* Specific adjustment for the Bot's Icon */
+.chat-theme-wrapper .message-row.bot .avatar-icon {
+  font-size: 20px;
+  margin-top: 5px; /* Adjust this to align perfectly with your Heading text */
+  flex-shrink: 0;
+}
+
+/* Remove default top margin from the first element in the message 
+   so it aligns perfectly with the icon */
+.chat-theme-wrapper .message-content > *:first-child {
+  margin-top: 0 !important;
+}
+
+/* If the first element is a heading (like "Factorial Code in Java") */
+.chat-theme-wrapper .message-content h1, 
+.chat-theme-wrapper .message-content h2, 
+.chat-theme-wrapper .message-content h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+/* -----------------------History---------------------- */
+/* Sidebar history container */
+.chat-theme-wrapper .history-list {
+  flex: 1;
+  overflow-y: auto; /* Allows scrolling when list is long */
+  margin-bottom: 20px;
+}
+
+.chat-theme-wrapper .section-title {
+  font-size: 12px;
+  color: #888;
+  padding: 0 10px;
+  margin-bottom: 10px;
+}
+
+.chat-theme-wrapper .history-item {
+  padding: 10px;
+  border-radius: 8px;
+  color: #c4c7c5;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Ensures long filenames don't break layout */
+  transition: background 0.2s;
+}
+
+.chat-theme-wrapper .history-item:hover {
+  background: #2d2f31;
+}
+
+.chat-theme-wrapper .history-item.active {
+  background: rgba(255, 255, 255, 0.15);
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.chat-theme-wrapper .no-history {
+  font-size: 12px;
+  color: #555;
+  padding: 0 10px;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/*--------------------------Login----------------------*/
+
+
+/* --- 1. GLOBAL DEFAULTS --- */
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background-color: #060010; /* Updated global background */
 }
+
+.footer-note {
+  text-align: center;
+}
+
+/* --- 2. INDUSTRIAL AUTH UI (Login & Register) --- */
+.login-page-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  /* Updated gradient to blend with your new color */
+  background: radial-gradient(circle at top right, #060010, #060010); 
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 480px;
+  /* Light white tint for the glass base */
+  background: rgb(187 178 178 / 22%); 
+  /* The frosted glass blur effect */
+  backdrop-filter: blur(20px); 
+  -webkit-backdrop-filter: blur(20px);
+  /* Thin white border to define the edges */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 40px;
+  border-radius: 24px;
+  /* Deep shadow for a floating effect */
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);;
+}
+
+/* Adjusting header text for better contrast against glass */
+.login-header h1 {
+  color: #ffffff;
+  /* Subtle text shadow to help text pop on white glass */
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.login-header p {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+
+/* Registration Grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.form-group label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Optional: Enhancing the inputs to match the glass style */
+.modern-input {
+  width: 100%;
+  padding: 12px 16px;
+  /* Darker glass for inputs to create depth */
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #ffffff !important;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.modern-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+/* --- Added Focus Effect for White Glow --- */
+.modern-input:focus, .chat-theme-wrapper .input-container:focus-within {
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.login-button {
+  width: 100%;
+  padding: 14px;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+.login-button:hover {
+  background: #f0f0f0;
+  transform: translateY(-2px);
+}
+
+.radio-group-modern {
+  display: flex;
+  gap: 20px;
+  padding: 10px 0;
+}
+
+.radio-label {
+  color: #e3e3e3;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 24px;
+  color: #888;
+  font-size: 14px;
+}
+
+.login-footer a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+
+/* --- CUSTOM STATUS MODAL (PHONEPE STYLE) --- */
+.status-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: modalFadeIn 0.3s ease;
+}
+
+.status-modal-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(25px);
+  padding: 40px;
+  border-radius: 28px;
+  text-align: center;
+  width: 340px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+  animation: modalScaleUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.status-modal-card h2 { margin: 25px 0 10px; color: #fff; font-size: 26px; font-weight: 700; }
+.status-modal-card p { color: rgba(255, 255, 255, 0.8); line-height: 1.6; font-size: 16px; }
+
+.status-close-btn {
+  margin-top: 35px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background: #fff;
+  color: #000;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.status-close-btn:hover { background: #e0e0e0; transform: scale(1.02); }
+
+/* Icons */
+.status-icon-wrapper { display: flex; justify-content: center; }
+
+.success-checkmark {
+  width: 90px; height: 90px; background: #4caf50; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+}
+
+.check-icon {
+  width: 45px; height: 22px; border-left: 6px solid white; border-bottom: 6px solid white;
+  transform: rotate(-45deg); margin-top: -6px;
+  animation: checkDraw 0.6s ease forwards;
+}
+
+.error-cross {
+  width: 90px; height: 90px; background: #f44336; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(244, 67, 54, 0.5);
+}
+
+.cross-icon { position: relative; width: 40px; height: 40px; }
+.cross-icon::before, .cross-icon::after {
+  content: ''; position: absolute; width: 100%; height: 6px;
+  background: white; border-radius: 5px; top: 45%; left: 0;
+}
+.cross-icon::before { transform: rotate(45deg); }
+.cross-icon::after { transform: rotate(-45deg); }
+
+/* Animations */
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalScaleUp { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes checkDraw { 0% { width: 0; height: 0; } 50% { width: 45px; height: 0; } 100% { width: 45px; height: 22px; } }
